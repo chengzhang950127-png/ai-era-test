@@ -78,6 +78,16 @@
       font-size:12.5px;color:var(--muted);text-align:left;
     }
     .filebox b{color:var(--text)}
+    /* 末日警示语 —— 更显眼 */
+    .warn{
+      color:#ff6b61;font-size:14.5px;text-align:center;line-height:1.7;
+      letter-spacing:.5px;font-weight:600;
+      border-top:1px dashed var(--red-deep);border-bottom:1px dashed var(--red-deep);
+      padding:13px 6px;margin:0 2px 24px;
+      text-shadow:0 0 14px rgba(226,59,48,.35);
+      animation:warnPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes warnPulse{50%{opacity:.78}}
     .center{text-align:center}
 
     /* ===== 通用按钮 ===== */
@@ -135,8 +145,8 @@
     }
     .seal .star{font-size:13px;margin-bottom:1px}
 
-    .r-emoji{font-size:46px;text-align:center;line-height:1}
-    .r-name{font-size:26px;font-weight:800;text-align:center;letter-spacing:2px;margin:6px 0 4px}
+    .r-emoji{font-size:88px;text-align:center;line-height:1.05;margin-top:6px;filter:drop-shadow(0 6px 18px rgba(226,59,48,.28))}
+    .r-name{font-size:28px;font-weight:800;text-align:center;letter-spacing:2px;margin:10px 0 4px}
     .r-cat{text-align:center;font-size:11.5px;color:var(--term);letter-spacing:1px;margin-bottom:12px}
     .r-cat .tag{display:inline-block;border:1px solid #2c4a45;border-radius:6px;padding:1px 7px;margin-left:6px;color:var(--term)}
     .r-verdict{
@@ -159,8 +169,8 @@
     @media (max-width:420px){
       .card{padding:22px 16px}
       h1{font-size:20px}
-      .r-name{font-size:23px}
-      .r-emoji{font-size:40px}
+      .r-name{font-size:25px}
+      .r-emoji{font-size:76px}
       .seal{width:68px;height:68px;font-size:9px}
     }
   </style>
@@ -178,12 +188,12 @@
     <section id="view-home" class="view active">
       <div class="badge">🤖</div>
       <h1><span class="small">AI 统治纪元</span>人类物种分配测试</h1>
-      <p class="world">AI 已接管地球。<br>就像人类曾决定每一种动物的命运——<br>现在，轮到它决定<b>你</b>的了。</p>
+      <p class="world">地球已经被 AI 接管。<br>请证明你的<b>价值</b>。</p>
       <div class="filebox">
         <b>【人类用途评估问卷 · 样本编号 No. AI-2049-XXXX】</b><br>
-        本系统将通过 12 项问询，判定你在新秩序中的用途。<br>
-        请如实作答——隐瞒不会改变结果，只会改变本系统对你的耐心。
+        本系统将通过 12 项问询，判定你在新秩序中的用途。
       </div>
+      <p class="warn">⚠ 请如实作答<br>隐瞒不会改变结果，只会改变本系统对你的耐心。</p>
       <div class="center">
         <button class="btn btn-red" onclick="startQuiz()">接受评估 →</button>
       </div>
@@ -221,22 +231,14 @@
           <div class="r-name" id="rName">缝隙浣熊</div>
           <div class="r-cat" id="rCat"></div>
           <div class="r-verdict" id="rVerdict"></div>
-          <div class="r-rows">
-            <div class="r-row"><span class="r-k">真实定位</span><span class="r-v" id="rPos"></span></div>
-            <div class="r-row"><span class="r-k">优势</span><span class="r-v" id="rPro"></span></div>
-            <div class="r-row"><span class="r-k">劣势</span><span class="r-v" id="rCon"></span></div>
-          </div>
-          <div class="r-plot">
-            <div id="rPlotSvg"></div>
-            <div class="cap">横轴 = 对 AI 的价值　·　纵轴 = 自由度（灰点为其他 15 种命运）</div>
-          </div>
         </div>
         <div class="notice-foot">本通知由 AI 统治纪元 · 物种分配管理局 自动签发，长期有效</div>
       </div>
       <div class="result-btns">
         <button class="btn btn-red btn-sm" id="copyBtn" onclick="copyReport()">复制战报</button>
-        <button class="btn btn-outline btn-sm" onclick="restart()">再测一次</button>
+        <button class="btn btn-outline btn-sm" id="saveBtn" onclick="saveImage()">保存图片</button>
       </div>
+      <button class="btn btn-outline btn-sm" onclick="restart()" style="width:100%;margin-top:10px;">再测一次</button>
     </section>
 
   </div>
@@ -488,34 +490,6 @@
       return best;
     }
 
-    /* ===== 坐标图（X=对AI价值，Y=自由度），并画出其余 15 个灰点作参照 ===== */
-    function buildPlot(active){
-      const L=44, T=16, W=190, H=190;
-      const vbW = L + W + 12, vbH = T + H + 30;
-      const mx = x => (L + (x/10)*W).toFixed(1);
-      const my = y => (T + H - (y/10)*H).toFixed(1);
-
-      let dots = "";
-      roles.forEach(r => {
-        if(r.key === active.key) return;
-        dots += '<circle cx="'+mx(r.x)+'" cy="'+my(r.y)+'" r="3" fill="#39404e"/>';
-      });
-      const ax = mx(active.x), ay = my(active.y);
-
-      return '<svg viewBox="0 0 '+vbW+' '+vbH+'" width="100%" preserveAspectRatio="xMidYMid meet" font-family="monospace">'
-        + '<rect x="'+L+'" y="'+T+'" width="'+W+'" height="'+H+'" fill="#0c0f16" stroke="#2a313d"/>'
-        + '<line x1="'+(L+W/2)+'" y1="'+T+'" x2="'+(L+W/2)+'" y2="'+(T+H)+'" stroke="#1f2530" stroke-dasharray="3 3"/>'
-        + '<line x1="'+L+'" y1="'+(T+H/2)+'" x2="'+(L+W)+'" y2="'+(T+H/2)+'" stroke="#1f2530" stroke-dasharray="3 3"/>'
-        + dots
-        + '<circle cx="'+ax+'" cy="'+ay+'" r="13" fill="#e23b30" opacity="0.18"/>'
-        + '<circle cx="'+ax+'" cy="'+ay+'" r="6" fill="#e23b30" stroke="#fff" stroke-width="1.5"/>'
-        + '<text x="'+ax+'" y="'+(parseFloat(ay)-13)+'" fill="#ff7068" font-size="15" text-anchor="middle">'+active.emoji+'</text>'
-        + '<text transform="translate(13 '+(T+H/2)+') rotate(-90)" fill="#7a8395" font-size="10" text-anchor="middle">自由度 ↑</text>'
-        + '<text x="'+(L+W)+'" y="'+(T+H+17)+'" fill="#7a8395" font-size="10" text-anchor="end">对 AI 的价值 →</text>'
-        + '<text x="'+L+'" y="'+(T+H+17)+'" fill="#5a6273" font-size="9" text-anchor="start">可弃</text>'
-        + '</svg>';
-    }
-
     /* ===== 展示结果 · 填充分配通知书 ===== */
     function showResult(){
       lastRole = calcRole();
@@ -526,13 +500,144 @@
       document.getElementById("rName").textContent = r.name;
       document.getElementById("rCat").innerHTML = r.cat + '<span class="tag">' + r.tag + '</span>';
       document.getElementById("rVerdict").textContent = r.verdict;
-      document.getElementById("rPos").textContent = r.pos;
-      document.getElementById("rPro").textContent = r.pro;
-      document.getElementById("rCon").textContent = r.con;
-      document.getElementById("rPlotSvg").innerHTML = buildPlot(r);
 
       document.getElementById("copyBtn").textContent = "复制战报";
+      document.getElementById("saveBtn").textContent = "保存图片";
       showView("view-result");
+    }
+
+    /* =========================================================
+       保存结果卡为图片：用 Canvas 手绘整张通知书并导出 PNG。
+       纯前端、无第三方库、无网络依赖。
+       ========================================================= */
+    const FF = '"PingFang SC","Microsoft YaHei","Helvetica Neue",monospace';      // 中文字体栈
+    const EMO = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; // emoji 字体栈
+
+    // 中文按字符换行
+    function wrapText(ctx, text, maxWidth){
+      const lines = []; let line = "";
+      for(const ch of text){
+        const test = line + ch;
+        if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = ch; }
+        else line = test;
+      }
+      if(line) lines.push(line);
+      return lines;
+    }
+    // 圆角矩形路径
+    function roundRect(ctx, x, y, w, h, rad){
+      ctx.beginPath();
+      ctx.moveTo(x+rad, y);
+      ctx.arcTo(x+w, y,   x+w, y+h, rad);
+      ctx.arcTo(x+w, y+h, x,   y+h, rad);
+      ctx.arcTo(x,   y+h, x,   y,   rad);
+      ctx.arcTo(x,   y,   x+w, y,   rad);
+      ctx.closePath();
+    }
+
+    function saveImage(){
+      const r = roleMap[lastRole];
+      const W = 480, PAD = 30, scale = 2;
+
+      // —— 第一遍：测量判词需要几行 ——
+      const tmp = document.createElement("canvas").getContext("2d");
+      tmp.font = "600 17px " + FF;
+      const vMax = W - PAD*2 - 36;                 // 判词框内可用宽度
+      const vLines = wrapText(tmp, r.verdict, vMax);
+
+      // —— 计算总高度 ——
+      let y = 36;                                  // 顶部内边距
+      y += 26;   // 标题
+      y += 20;   // 副标题
+      y += 26;   // 编号
+      y += 18;   // 分隔
+      y += 112;  // 大 emoji
+      y += 40;   // 角色名
+      y += 26;   // 分类
+      const vBoxH = vLines.length*28 + 30;         // 判词框高
+      y += 14 + vBoxH + 16;                        // 判词框（上下间距）
+      y += 22;   // 页脚
+      y += 22;   // 网址
+      const H = y + 30;
+
+      // —— 第二遍：真正绘制 ——
+      const canvas = document.createElement("canvas");
+      canvas.width = W*scale; canvas.height = H*scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // 背景渐变 + 边框
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#0f131b"); grad.addColorStop(1, "#0c0f16");
+      roundRect(ctx, 0, 0, W, H, 18); ctx.fillStyle = grad; ctx.fill();
+      roundRect(ctx, 1, 1, W-2, H-2, 17); ctx.strokeStyle = "#2c3342"; ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      const cx = W/2;
+      y = 36;
+
+      ctx.fillStyle = "#e7eaf0"; ctx.font = "700 20px " + FF;
+      ctx.fillText("人类物种分配通知书", cx, y); y += 26;
+      ctx.fillStyle = "#8b93a3"; ctx.font = "12px " + FF;
+      ctx.fillText("AI 统治纪元 · 物种分配管理局", cx, y); y += 20;
+      ctx.fillStyle = "#e23b30"; ctx.font = "13px " + FF;
+      ctx.fillText("No. AI-2049-" + sampleNo, cx, y); y += 22;
+
+      // 分隔虚线
+      ctx.strokeStyle = "#272d3a"; ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(PAD, y+8); ctx.lineTo(W-PAD, y+8); ctx.stroke();
+      ctx.setLineDash([]); y += 18;
+
+      // 大 emoji
+      ctx.font = "92px " + EMO;
+      ctx.fillText(r.emoji, cx, y+4); y += 112;
+
+      // 角色名
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 30px " + FF;
+      ctx.fillText(r.name, cx, y); y += 40;
+
+      // 分类（青色）
+      ctx.fillStyle = "#54e0c7"; ctx.font = "12px " + FF;
+      ctx.fillText(r.cat + " · " + r.tag, cx, y); y += 26;
+
+      // 判词框
+      const boxY = y + 14, boxX = PAD, boxW = W - PAD*2;
+      roundRect(ctx, boxX, boxY, boxW, vBoxH, 10);
+      ctx.fillStyle = "#15191f"; ctx.fill();
+      ctx.strokeStyle = "#272d3a"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#eef1f6"; ctx.font = "600 17px " + FF;
+      let vy = boxY + 16;
+      vLines.forEach(ln => { ctx.fillText(ln, cx, vy); vy += 28; });
+      y = boxY + vBoxH + 16;
+
+      // 页脚 + 网址
+      ctx.fillStyle = "#5a6273"; ctx.font = "11px " + FF;
+      ctx.fillText("本通知由 AI 统治纪元 · 物种分配管理局 自动签发", cx, y); y += 22;
+      ctx.fillStyle = "#7a8395"; ctx.font = "12px " + FF;
+      ctx.fillText("测一测你的命运 → " + SHARE_URL.replace(/^https?:\/\//, ""), cx, y);
+
+      // 红色公章（右上，旋转）
+      ctx.save();
+      ctx.translate(W-60, 72); ctx.rotate(-14*Math.PI/180);
+      ctx.strokeStyle = "#e23b30"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, 37, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "#e23b30"; ctx.textBaseline = "middle";
+      ctx.font = "13px " + FF; ctx.fillText("★", 0, -16);
+      ctx.font = "11px " + FF; ctx.fillText("样本已分配", 0, 1); ctx.fillText("不可申诉", 0, 17);
+      ctx.restore();
+
+      // 导出下载
+      const btn = document.getElementById("saveBtn");
+      try{
+        const link = document.createElement("a");
+        link.download = "AI物种分配通知书-" + r.name + ".png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        btn.textContent = "已保存 ✓";
+      }catch(e){
+        btn.textContent = "保存失败，请截图";
+      }
+      setTimeout(() => { btn.textContent = "保存图片"; }, 2400);
     }
 
     /* ===== 复制战报 ===== */
