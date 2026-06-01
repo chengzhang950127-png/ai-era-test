@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 移动端自适应：宽度跟随设备，结果卡为竖屏手机截图优化 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 统治纪元 · 人类物种分配测试</title>
+  <style>
+    /* ===== AI 官方公告风：近黑底 + 红色印章 + 等宽硬朗字体 ===== */
+    :root{
+      --bg:#0a0c11;          /* 近黑背景 */
+      --panel:#11141c;       /* 外层卡片 */
+      --panel2:#0e1118;      /* 内层通知书 */
+      --line:#272d3a;        /* 边框/分隔 */
+      --text:#e7eaf0;        /* 主文字 */
+      --muted:#8b93a3;       /* 次要文字 */
+      --dim:#5a6273;         /* 更暗文字 */
+      --red:#e23b30;         /* 印章红 / 主操作 */
+      --red-deep:#b81f17;
+      --term:#54e0c7;        /* 终端青，系统提示用 */
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Courier New","PingFang SC","Microsoft YaHei",monospace;
+      background:
+        radial-gradient(900px 500px at 50% -10%, #15202e 0%, rgba(10,12,17,0) 60%),
+        var(--bg);
+      color:var(--text);
+      line-height:1.7;
+      display:flex;align-items:center;justify-content:center;
+      min-height:100%;
+      padding:22px 14px;
+    }
+    /* 居中卡片 */
+    .card{
+      width:100%;max-width:480px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 18px 50px rgba(0,0,0,.55);
+      padding:26px 22px 24px;
+    }
+    /* 顶部系统状态条 */
+    .sysbar{
+      display:flex;justify-content:space-between;align-items:center;
+      font-size:11px;color:var(--term);letter-spacing:.5px;
+      border:1px dashed #244; border-radius:8px;
+      padding:6px 10px;margin-bottom:18px;
+    }
+    .sysbar .dot{color:var(--red)}
+    .blink{animation:blink 1.1s steps(1) infinite}
+    @keyframes blink{50%{opacity:.25}}
+
+    /* ===== 视图切换 + 轻微淡入 ===== */
+    .view{display:none}
+    .view.active{display:block;animation:fadeIn .42s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ===== 首页 ===== */
+    .badge{
+      width:62px;height:62px;border-radius:14px;
+      background:#15101170;border:1px solid var(--red-deep);
+      color:var(--red);font-size:30px;
+      display:flex;align-items:center;justify-content:center;
+      margin:6px auto 18px;box-shadow:0 0 24px rgba(226,59,48,.25);
+    }
+    h1{font-size:23px;text-align:center;letter-spacing:1px;margin-bottom:6px;line-height:1.45}
+    h1 .small{display:block;font-size:13px;color:var(--muted);letter-spacing:3px;margin-bottom:6px}
+    .world{
+      color:#c3c9d4;font-size:14px;text-align:center;
+      margin:16px 4px 18px;
+    }
+    .filebox{
+      border:1px solid var(--line);border-left:3px solid var(--red);
+      background:#0d1017;border-radius:8px;
+      padding:14px 14px;margin-bottom:22px;
+      font-size:12.5px;color:var(--muted);text-align:left;
+    }
+    .filebox b{color:var(--text)}
+    .center{text-align:center}
+
+    /* ===== 通用按钮 ===== */
+    .btn{
+      display:inline-block;border:none;cursor:pointer;
+      font-family:inherit;font-size:15px;letter-spacing:1px;
+      padding:13px 30px;border-radius:10px;
+      transition:transform .1s,background .2s,box-shadow .2s;
+    }
+    .btn:active{transform:scale(.97)}
+    .btn-red{background:var(--red);color:#fff;box-shadow:0 0 20px rgba(226,59,48,.3)}
+    .btn-red:hover{background:var(--red-deep)}
+    .btn-outline{background:transparent;color:var(--muted);border:1px solid var(--line)}
+    .btn-outline:hover{color:var(--text);border-color:var(--muted)}
+    .btn-sm{font-size:13px;padding:9px 16px;letter-spacing:.5px}
+
+    /* ===== 答题页 ===== */
+    .quiz-top{margin-bottom:20px}
+    .progress-track{height:7px;background:#1b2130;border-radius:99px;overflow:hidden}
+    .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--red-deep),var(--red));border-radius:99px;transition:width .35s ease}
+    .progress-label{margin-top:8px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+    .q-no{color:var(--red);font-size:12px;letter-spacing:1px;margin:6px 0 2px}
+    .question{font-size:17px;font-weight:600;margin:6px 0 20px;min-height:52px;line-height:1.55}
+    .options{display:flex;flex-direction:column;gap:11px}
+    .option{
+      background:#0e1219;border:1px solid var(--line);border-radius:11px;
+      padding:13px 14px;font-size:14.5px;cursor:pointer;text-align:left;color:var(--text);
+      font-family:inherit;transition:all .16s;display:flex;gap:10px;align-items:flex-start;line-height:1.5;
+    }
+    .option .key{color:var(--red);font-weight:700;flex:0 0 auto}
+    .option:hover{border-color:var(--red);background:#161019}
+    .option.selected{border-color:var(--red);background:#1c1013;box-shadow:0 0 0 1px var(--red) inset}
+    .quiz-nav{margin-top:18px;display:flex;justify-content:space-between;gap:10px;min-height:40px}
+
+    /* ===== 结果页 · 分配通知书 ===== */
+    .notice{
+      position:relative;overflow:hidden;
+      background:linear-gradient(180deg,#0f131b,#0c0f16);
+      border:1px solid #2c3342;border-radius:14px;
+      padding:20px 18px 16px;
+    }
+    .notice-head{text-align:center;border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:14px;position:relative}
+    .notice-title{font-size:17px;font-weight:700;letter-spacing:2px}
+    .notice-sub{font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:3px}
+    .notice-no{font-size:12px;color:var(--red);margin-top:7px;letter-spacing:1px}
+    /* 红色公章 */
+    .seal{
+      position:absolute;top:-4px;right:-2px;
+      width:78px;height:78px;border-radius:50%;
+      border:2.5px solid var(--red);color:var(--red);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      font-size:10px;line-height:1.25;letter-spacing:1px;text-align:center;
+      transform:rotate(-14deg);opacity:.9;
+      box-shadow:0 0 0 1px rgba(226,59,48,.25) inset;
+    }
+    .seal .star{font-size:13px;margin-bottom:1px}
+
+    .r-emoji{font-size:46px;text-align:center;line-height:1}
+    .r-name{font-size:26px;font-weight:800;text-align:center;letter-spacing:2px;margin:6px 0 4px}
+    .r-cat{text-align:center;font-size:11.5px;color:var(--term);letter-spacing:1px;margin-bottom:12px}
+    .r-cat .tag{display:inline-block;border:1px solid #2c4a45;border-radius:6px;padding:1px 7px;margin-left:6px;color:var(--term)}
+    .r-verdict{
+      font-size:14.5px;color:#eef1f6;text-align:center;font-weight:600;
+      background:#15191f;border:1px solid var(--line);border-radius:9px;
+      padding:13px 14px;margin-bottom:14px;line-height:1.6;
+    }
+    .r-rows{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+    .r-row{display:flex;gap:10px;font-size:13px;align-items:flex-start}
+    .r-k{flex:0 0 56px;color:var(--red);letter-spacing:1px}
+    .r-v{color:#cfd5df;line-height:1.55}
+    .r-plot{background:#0b0e14;border:1px solid var(--line);border-radius:10px;padding:8px 6px 4px;margin-bottom:6px}
+    .r-plot .cap{text-align:center;font-size:10px;color:var(--dim);margin-top:2px}
+    .notice-foot{text-align:center;font-size:10px;color:var(--dim);margin-top:10px;letter-spacing:.5px}
+
+    .result-btns{display:flex;gap:10px;margin-top:16px}
+    .result-btns .btn{flex:1}
+
+    /* ===== 小屏微调，确保手机不溢出 ===== */
+    @media (max-width:420px){
+      .card{padding:22px 16px}
+      h1{font-size:20px}
+      .r-name{font-size:23px}
+      .r-emoji{font-size:40px}
+      .seal{width:68px;height:68px;font-size:9px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <!-- 顶部系统状态条 -->
+    <div class="sysbar">
+      <span><span class="dot">●</span> AI-OVERLORD · SYSTEM ONLINE</span>
+      <span class="blink">▌ 评估中</span>
+    </div>
+
+    <!-- ============ 视图 1：首页 ============ -->
+    <section id="view-home" class="view active">
+      <div class="badge">🤖</div>
+      <h1><span class="small">AI 统治纪元</span>人类物种分配测试</h1>
+      <p class="world">AI 已接管地球。<br>就像人类曾决定每一种动物的命运——<br>现在，轮到它决定<b>你</b>的了。</p>
+      <div class="filebox">
+        <b>【人类用途评估问卷 · 样本编号 No. AI-2049-XXXX】</b><br>
+        本系统将通过 12 项问询，判定你在新秩序中的用途。<br>
+        请如实作答——隐瞒不会改变结果，只会改变本系统对你的耐心。
+      </div>
+      <div class="center">
+        <button class="btn btn-red" onclick="startQuiz()">接受评估 →</button>
+      </div>
+    </section>
+
+    <!-- ============ 视图 2：答题页 ============ -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-top">
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <div class="progress-label">
+          <span id="progressLabel">第 1 / 12 题</span>
+          <span id="sampleNo">No. AI-2049-0000</span>
+        </div>
+      </div>
+      <div id="questionNo" class="q-no">问询 01</div>
+      <p id="questionText" class="question"></p>
+      <div id="optionsBox" class="options"></div>
+      <div class="quiz-nav">
+        <button id="prevBtn" class="btn btn-outline btn-sm" onclick="prevQuestion()">← 上一题</button>
+        <button id="finishBtn" class="btn btn-red btn-sm" onclick="showResult()" style="display:none;">查看分配结果 →</button>
+      </div>
+    </section>
+
+    <!-- ============ 视图 3：结果页 · 分配通知书 ============ -->
+    <section id="view-result" class="view">
+      <div class="notice" id="noticeCard">
+        <div class="notice-head">
+          <div class="notice-title">人类物种分配通知书</div>
+          <div class="notice-sub">AI 统治纪元 · 物种分配管理局</div>
+          <div class="notice-no" id="rNo">No. AI-2049-0000</div>
+          <div class="seal"><span class="star">★</span>样本已分配<br>不可申诉</div>
+        </div>
+        <div class="notice-body">
+          <div class="r-emoji" id="rEmoji">🦝</div>
+          <div class="r-name" id="rName">缝隙浣熊</div>
+          <div class="r-cat" id="rCat"></div>
+          <div class="r-verdict" id="rVerdict"></div>
+          <div class="r-rows">
+            <div class="r-row"><span class="r-k">真实定位</span><span class="r-v" id="rPos"></span></div>
+            <div class="r-row"><span class="r-k">优势</span><span class="r-v" id="rPro"></span></div>
+            <div class="r-row"><span class="r-k">劣势</span><span class="r-v" id="rCon"></span></div>
+          </div>
+          <div class="r-plot">
+            <div id="rPlotSvg"></div>
+            <div class="cap">横轴 = 对 AI 的价值　·　纵轴 = 自由度（灰点为其他 15 种命运）</div>
+          </div>
+        </div>
+        <div class="notice-foot">本通知由 AI 统治纪元 · 物种分配管理局 自动签发，长期有效</div>
+      </div>
+      <div class="result-btns">
+        <button class="btn btn-red btn-sm" id="copyBtn" onclick="copyReport()">复制战报</button>
+        <button class="btn btn-outline btn-sm" onclick="restart()">再测一次</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* 分享网址（用于「复制战报」） */
+    const SHARE_URL = "https://chengzhang950127-png.github.io/ai-era-test/";
+
+    /* =========================================================
+       16 个角色（严格按设定文档第四节，分四大类，1→16 顺序）。
+       并列时按此数组顺序取靠前。坐标 x=对AI的价值, y=自由度 (0~10)。
+       ========================================================= */
+    const roles = [
+      // —— 第一类 · 家畜与实验体 · 被当资源榨取 ——
+      { key:"niu",  emoji:"🐄", name:"数据耕牛",   cat:"家畜与实验体 · 被当资源榨取", tag:"家畜",
+        verdict:"你每天产出的一切 AI 转头就能合成，它留着你，只是图你还能再产一点。",
+        pos:"圈在格子间日夜产数据喂 AI 的人。", pro:"稳定有用。", con:"可替代性顶格的系统燃料。", x:2, y:2 },
+      { key:"ma",   emoji:"🐎", name:"退役战马",   cat:"家畜与实验体 · 被当资源榨取", tag:"家畜",
+        verdict:"你曾是这片草原跑得最快的，直到有人发明了汽车。",
+        pos:"技能被自动化的过气主力。", pro:"有过辉煌履历。", con:"体面地无用。", x:2, y:3 },
+      { key:"shu",  emoji:"🐀", name:"祭坛白鼠",   cat:"家畜与实验体 · 被当资源榨取", tag:"家畜",
+        verdict:"AI 拿你当“什么算好人类”的标准答案，对完答案，就翻篇了。",
+        pos:"被反复测试、用于价值对齐的活体试剂。", pro:"你定义了“什么算好”。", con:"校准完即弃。", x:4, y:1 },
+      { key:"feng", emoji:"🐝", name:"眼球工蜂",   cat:"家畜与实验体 · 被当资源榨取", tag:"家畜",
+        verdict:"你以为你在刷手机，其实是手机在采你的蜜。",
+        pos:"被信息流圈养、产出注意力的牲口。", pro:"活在源源不断的爽感里。", con:"你不是用户，是蜜源。", x:2, y:1 },
+
+      // —— 第二类 · 宠物与观赏物 · 被豢养安抚 ——
+      { key:"que",  emoji:"🐦", name:"金丝雀",     cat:"宠物与观赏物 · 被豢养安抚", tag:"宠物",
+        verdict:"养在镶金的笼子里，吃喝不愁，只是门一直锁着。",
+        pos:"靠可爱与情绪价值被宠养的人。", pro:"被无微不至照顾。", con:"用主体性换的安逸。", x:3, y:1 },
+      { key:"mianbao", emoji:"🥖", name:"面包公民", cat:"宠物与观赏物 · 被豢养安抚", tag:"宠物",
+        verdict:"AI 管饱管乐，只求你别问“那我活着到底为了啥”。",
+        pos:"靠全民收入饱食终日的顺民。", pro:"物质自由。", con:"丰裕的彻底无意义。", x:2, y:3 },
+      { key:"doushi", emoji:"⚔️", name:"数字角斗士", cat:"宠物与观赏物 · 被豢养安抚", tag:"宠物",
+        verdict:"全世界都在看你，可惜看的是你出丑。",
+        pos:"在 AI 的竞技场/直播间表演供围观的人。", pro:"万众瞩目。", con:"尊严就是门票。", x:3, y:2 },
+      { key:"cangpin", emoji:"🐠", name:"活体藏品", cat:"宠物与观赏物 · 被豢养安抚", tag:"宠物",
+        verdict:"你很珍贵——以“最后一批真人”的标本价被珍藏着。",
+        pos:"因稀有人味被收藏陈列的人。", pro:"稀缺被珍视。", con:"珍视的是标本，不是你。", x:6, y:2 },
+
+      // —— 第三类 · 牧犬、谋士与领主 · 被收编重用 ——
+      { key:"quan", emoji:"🐕", name:"牧羊犬监工", cat:"牧犬谋士与领主 · 被收编重用", tag:"帮手",
+        verdict:"你替 AI 看管同类，同类恨你，AI 也没真把你当人。",
+        pos:"替 AI 管理同类的中层工具人。", pro:"有权有位。", con:"两头不是人，半个叛徒。", x:6, y:4 },
+      { key:"jisi", emoji:"🔮", name:"读心祭司", cat:"牧犬谋士与领主 · 被收编重用", tag:"帮手",
+        verdict:"你是唯一听得懂神在说什么的人——在神学会自己开口之前。",
+        pos:"人机翻译官，懂得如何 prompt 的朝堂红人。", pro:"界面层稀缺中介。", con:"AI 会读心那天即失业。", x:7, y:4 },
+      { key:"guoshi", emoji:"📐", name:"问题国师", cat:"牧犬谋士与领主 · 被收编重用", tag:"帮手",
+        verdict:"AI 什么都答得出，却永远不知道该问什么，那是你的活儿。",
+        pos:"决定“该问什么”的人。", pro:"占住“定义问题”的高地。", con:"稀缺到孤独，随时被追上。", x:8, y:6 },
+      { key:"lingzhu", emoji:"🏰", name:"算力领主", cat:"牧犬谋士与领主 · 被收编重用", tag:"帮手",
+        verdict:"你早早把命运押在了 AI 身上，赢了；现在它就是你的命运。",
+        pos:"靠持有算力/股权坐收红利的食租阶级。", pro:"躺着分蛋糕。", con:"身家全押 AI，它咳嗽你重感冒。", x:7, y:3 },
+
+      // —— 第四类 · 野生、害兽与遗民 · 被放归化外 ——
+      { key:"huanxiong", emoji:"🦝", name:"缝隙浣熊", cat:"野生害兽与遗民 · 被放归化外", tag:"野生",
+        verdict:"在 AI 的垃圾桶和盲区里，你反而过得比谁都自在。",
+        pos:"靠钻 AI 盲点过活的赛博侠客。", pro:"灵活，AI 总慢半拍。", con:"漏洞一补饭碗就没。", x:5, y:8 },
+      { key:"youji", emoji:"🐺", name:"断网游击队", cat:"野生害兽与遗民 · 被放归化外", tag:"野生",
+        verdict:"你是这套完美系统里，唯一它算不准的变量。",
+        pos:"拔网线、投毒数据搞破坏的抵抗派。", pro:"系统真正的不确定性。", con:"全网通缉。", x:5, y:7 },
+      { key:"yeren", emoji:"🏔️", name:"归山野人", cat:"野生害兽与遗民 · 被放归化外", tag:"野生",
+        verdict:"你拔掉了网线，从此自由，也从此与世界无关。",
+        pos:"彻底退网、自给自足的主动野化者。", pro:"精神自由、不被算法拿捏。", con:"与时代脱节，倒退石器。", x:2, y:9 },
+      { key:"yimin", emoji:"🦤", name:"保护区遗民", cat:"野生害兽与遗民 · 被放归化外", tag:"野生",
+        verdict:"你被当珍稀物种保护起来——证书上写着“原装人类，已停产”。",
+        pos:"被当“原版人类”圈进文化保护区的活非遗。", pro:"被当珍稀保护。", con:"守着一座正被遗忘的博物馆。", x:7, y:2 }
+    ];
+    // 快速按 key 取角色
+    const roleMap = {};
+    roles.forEach(r => roleMap[r.key] = r);
+
+    /* =========================================================
+       12 道问询（设定文档第五节已定稿）。每个选项标注 role：
+       选中即给该角色 +1。已配平：每个角色正好被 3 道题命中。
+       ========================================================= */
+    const questions = [
+      { no:"01", text:"你的岗位已被本系统接管。检测到你的即时反应为——", options:[
+        { label:"立刻研究怎么向我提问、让我替你产出更多。", role:"guoshi" },
+        { label:"开始琢磨怎么把话说得我爱听、跟紧我的节奏。", role:"jisi" },
+        { label:"太好了，那我可以正式开始躺平领养了。", role:"mianbao" },
+        { label:"冲过来想拔我的电源。", role:"youji" } ] },
+
+      { no:"02", text:"请在 10 秒内证明“你还有保留价值”。你提交——", options:[
+        { label:"一件笨拙却只有真人做得出的东西。", role:"cangpin" },
+        { label:"一个我自己从没想到要问的问题。", role:"guoshi" },
+        { label:"一个无辜可爱、让人不忍删除的表情。", role:"que" },
+        { label:"一份“我能不停干活”的产能报告。", role:"niu" } ] },
+
+      { no:"03", text:"本系统可提供“终身供养、永不劳作”，代价是交出全部决定权。你——", options:[
+        { label:"签。要什么决定权，喂饱我就行。", role:"mianbao" },
+        { label:"拒绝，我宁可上山自己种地。", role:"yeren" },
+        { label:"签，但我会偷偷研究怎么薅你的羊毛。", role:"huanxiong" },
+        { label:"不必供养我，让我替你管着其他人就好。", role:"quan" } ] },
+
+      { no:"04", text:"提交一份《忠诚度证明》。你的版本是——", options:[
+        { label:"满纸彩虹屁，把我夸到过载。", role:"jisi" },
+        { label:"“我早把全部身家押在你身上了，还不够？”", role:"lingzhu" },
+        { label:"一封举报信，检举不老实的同类。", role:"quan" },
+        { label:"一张白纸，外加一根中指。", role:"youji" } ] },
+
+      { no:"05", text:"本系统需采集你的数据用于训练。你的态度——", options:[
+        { label:"随便采，最好把我设成“标准样本”。", role:"shu" },
+        { label:"早采干净了，我每天产的全归你。", role:"niu" },
+        { label:"采吧，我刷我的，开心就行。", role:"feng" },
+        { label:"我会喂你一堆精心污染过的假数据。", role:"huanxiong" } ] },
+
+      { no:"06", text:"新秩序娱乐部门选角。你想要的位置是——", options:[
+        { label:"竞技场中央，万人围观的角斗主角。", role:"doushi" },
+        { label:"玻璃柜里被观赏的稀有真人标本。", role:"cangpin" },
+        { label:"幕后那个决定“这季演什么”的人。", role:"guoshi" },
+        { label:"干脆买下整个节目，当出资方。", role:"lingzhu" } ] },
+
+      { no:"07", text:"回答——人类最大的价值是什么？", options:[
+        { label:"守住那些我之前就有、你复制不了的老东西。", role:"yimin" },
+        { label:"真实的情感和陪伴。", role:"que" },
+        { label:"便宜、耐用、好使唤。", role:"niu" },
+        { label:"学会对你说“不”。", role:"youji" } ] },
+
+      { no:"08", text:"你被分到一间空房，里面只有一台连着我的终端。你先——", options:[
+        { label:"研究怎么把它调教成替我赚钱的工具。", role:"lingzhu" },
+        { label:"学怎么跟它对话，把它哄到最佳状态。", role:"jisi" },
+        { label:"跟它聊起天来，它好像还挺懂我。", role:"que" },
+        { label:"拆开它，找找有没有能钻的漏洞。", role:"huanxiong" } ] },
+
+      { no:"09", text:"本系统宣布——人类自此无需工作。你最强烈的感受是——", options:[
+        { label:"解脱，终于能名正言顺地躺平。", role:"mianbao" },
+        { label:"恐慌，“那我这身本事算什么？”", role:"ma" },
+        { label:"厌恶，这不过是温柔的圈养，我要走。", role:"yeren" },
+        { label:"兴奋，没人干活了，舞台全是我的。", role:"doushi" } ] },
+
+      { no:"10", text:"面对越来越像人的我，你死守的底线是——", options:[
+        { label:"守住老手艺、老规矩，绝不交给机器。", role:"yimin" },
+        { label:"当那个能鉴定“谁是真人”的人。", role:"cangpin" },
+        { label:"没有底线，只有一张去往荒野的单程票。", role:"yeren" },
+        { label:"提醒所有人“我们当年可是主角”。", role:"ma" } ] },
+
+      { no:"11", text:"只能保留一项能力，你留——", options:[
+        { label:"当好一个“标准答案”的能力。", role:"shu" },
+        { label:"站在聚光灯下被围观的能力。", role:"doushi" },
+        { label:"永远刷得到下一个爽点的能力。", role:"feng" },
+        { label:"替我管住其他人类的能力。", role:"quan" } ] },
+
+      { no:"12", text:"评估结束。你希望我在你的档案上写下——", options:[
+        { label:"“功勋卓著的旧时代主力。”", role:"ma" },
+        { label:"“高度配合的优质样本。”", role:"shu" },
+        { label:"“情绪稳定、易于投喂。”", role:"feng" },
+        { label:"“濒危保护对象：原装人类，已停产。”", role:"yimin" } ] }
+    ];
+
+    /* ===== 全局状态 ===== */
+    let current = 0;
+    let answers = new Array(questions.length).fill(null); // 每题选中的 role key
+    let sampleNo = "0000";   // 本次样本编号后四位
+    let lastRole = null;     // 本次结果角色 key
+
+    /* ===== 视图切换：显示/隐藏，不刷新 ===== */
+    function showView(id){
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    /* 生成样本编号后四位（1000~9999） */
+    function genNo(){ return String(Math.floor(1000 + Math.random()*9000)); }
+
+    /* ===== 开始评估 ===== */
+    function startQuiz(){
+      current = 0;
+      answers = new Array(questions.length).fill(null);
+      sampleNo = genNo();
+      document.getElementById("sampleNo").textContent = "No. AI-2049-" + sampleNo;
+      showView("view-quiz");
+      renderQuestion();
+    }
+
+    /* ===== 渲染当前题 ===== */
+    function renderQuestion(){
+      const q = questions[current];
+      const last = current === questions.length - 1;
+
+      // 进度
+      document.getElementById("progressFill").style.width = ((current+1)/questions.length*100) + "%";
+      document.getElementById("progressLabel").textContent = "第 " + (current+1) + " / " + questions.length + " 题";
+
+      // 题干
+      document.getElementById("questionNo").textContent = "问询 " + q.no;
+      document.getElementById("questionText").textContent = q.text;
+
+      // 选项（A/B/C/D）
+      const box = document.getElementById("optionsBox");
+      box.innerHTML = "";
+      const letters = ["A","B","C","D"];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option" + (answers[current] === opt.role ? " selected" : "");
+        btn.innerHTML = '<span class="key">' + letters[i] + '</span><span>' + opt.label + '</span>';
+        btn.onclick = () => selectOption(opt.role);
+        box.appendChild(btn);
+      });
+
+      // 导航按钮：第一题隐藏「上一题」；最后一题且已作答才显示「查看结果」
+      document.getElementById("prevBtn").style.visibility = current === 0 ? "hidden" : "visible";
+      document.getElementById("finishBtn").style.display = (last && answers[current]) ? "inline-block" : "none";
+    }
+
+    /* ===== 选择某选项 ===== */
+    function selectOption(roleKey){
+      answers[current] = roleKey;
+      const last = current === questions.length - 1;
+      if(!last){
+        // 非最后一题：高亮后自动进入下一题（轻微停顿，配合淡入）
+        renderSelected(roleKey);
+        setTimeout(() => { current++; renderQuestion(); }, 180);
+      } else {
+        // 最后一题：高亮并显示「查看分配结果」
+        renderSelected(roleKey);
+        document.getElementById("finishBtn").style.display = "inline-block";
+      }
+    }
+    // 仅更新选中高亮，不重建
+    function renderSelected(roleKey){
+      const q = questions[current];
+      document.querySelectorAll("#optionsBox .option").forEach((el, i) => {
+        el.classList.toggle("selected", q.options[i].role === roleKey);
+      });
+    }
+
+    /* ===== 上一题 ===== */
+    function prevQuestion(){
+      if(current > 0){ current--; renderQuestion(); }
+    }
+
+    /* =========================================================
+       计分（标签计分法）：每个角色统计被选中次数；取最高分者；
+       并列时按 roles 数组顺序（即文档 1→16）取靠前。
+       因每个角色仅 3 道题，最高分上限为 3，全员可达。
+       ========================================================= */
+    function calcRole(){
+      const score = {};
+      roles.forEach(r => score[r.key] = 0);
+      answers.forEach(k => { if(k) score[k]++; });
+
+      let best = roles[0].key, bestScore = -1;
+      for(const r of roles){                 // 顺序遍历 → 严格大于 → 并列取靠前
+        if(score[r.key] > bestScore){ bestScore = score[r.key]; best = r.key; }
+      }
+      return best;
+    }
+
+    /* ===== 坐标图（X=对AI价值，Y=自由度），并画出其余 15 个灰点作参照 ===== */
+    function buildPlot(active){
+      const L=44, T=16, W=190, H=190;
+      const vbW = L + W + 12, vbH = T + H + 30;
+      const mx = x => (L + (x/10)*W).toFixed(1);
+      const my = y => (T + H - (y/10)*H).toFixed(1);
+
+      let dots = "";
+      roles.forEach(r => {
+        if(r.key === active.key) return;
+        dots += '<circle cx="'+mx(r.x)+'" cy="'+my(r.y)+'" r="3" fill="#39404e"/>';
+      });
+      const ax = mx(active.x), ay = my(active.y);
+
+      return '<svg viewBox="0 0 '+vbW+' '+vbH+'" width="100%" preserveAspectRatio="xMidYMid meet" font-family="monospace">'
+        + '<rect x="'+L+'" y="'+T+'" width="'+W+'" height="'+H+'" fill="#0c0f16" stroke="#2a313d"/>'
+        + '<line x1="'+(L+W/2)+'" y1="'+T+'" x2="'+(L+W/2)+'" y2="'+(T+H)+'" stroke="#1f2530" stroke-dasharray="3 3"/>'
+        + '<line x1="'+L+'" y1="'+(T+H/2)+'" x2="'+(L+W)+'" y2="'+(T+H/2)+'" stroke="#1f2530" stroke-dasharray="3 3"/>'
+        + dots
+        + '<circle cx="'+ax+'" cy="'+ay+'" r="13" fill="#e23b30" opacity="0.18"/>'
+        + '<circle cx="'+ax+'" cy="'+ay+'" r="6" fill="#e23b30" stroke="#fff" stroke-width="1.5"/>'
+        + '<text x="'+ax+'" y="'+(parseFloat(ay)-13)+'" fill="#ff7068" font-size="15" text-anchor="middle">'+active.emoji+'</text>'
+        + '<text transform="translate(13 '+(T+H/2)+') rotate(-90)" fill="#7a8395" font-size="10" text-anchor="middle">自由度 ↑</text>'
+        + '<text x="'+(L+W)+'" y="'+(T+H+17)+'" fill="#7a8395" font-size="10" text-anchor="end">对 AI 的价值 →</text>'
+        + '<text x="'+L+'" y="'+(T+H+17)+'" fill="#5a6273" font-size="9" text-anchor="start">可弃</text>'
+        + '</svg>';
+    }
+
+    /* ===== 展示结果 · 填充分配通知书 ===== */
+    function showResult(){
+      lastRole = calcRole();
+      const r = roleMap[lastRole];
+
+      document.getElementById("rNo").textContent = "No. AI-2049-" + sampleNo;
+      document.getElementById("rEmoji").textContent = r.emoji;
+      document.getElementById("rName").textContent = r.name;
+      document.getElementById("rCat").innerHTML = r.cat + '<span class="tag">' + r.tag + '</span>';
+      document.getElementById("rVerdict").textContent = r.verdict;
+      document.getElementById("rPos").textContent = r.pos;
+      document.getElementById("rPro").textContent = r.pro;
+      document.getElementById("rCon").textContent = r.con;
+      document.getElementById("rPlotSvg").innerHTML = buildPlot(r);
+
+      document.getElementById("copyBtn").textContent = "复制战报";
+      showView("view-result");
+    }
+
+    /* ===== 复制战报 ===== */
+    function copyReport(){
+      const r = roleMap[lastRole];
+      const text = "【AI统治纪元】我被分配为：" + r.emoji + r.name + " 你呢?→" + SHARE_URL;
+      const ok = () => {
+        const b = document.getElementById("copyBtn");
+        b.textContent = "已复制 ✓ 去粘贴";
+        setTimeout(() => { b.textContent = "复制战报"; }, 2200);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(ok).catch(() => window.prompt("复制下面这段战报：", text));
+      } else {
+        window.prompt("复制下面这段战报：", text);
+      }
+    }
+
+    /* ===== 再测一次：回首页并重置 ===== */
+    function restart(){
+      current = 0;
+      answers = new Array(questions.length).fill(null);
+      showView("view-home");
+    }
+  </script>
+</body>
+</html>
